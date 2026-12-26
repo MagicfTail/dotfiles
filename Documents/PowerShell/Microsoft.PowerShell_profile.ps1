@@ -1,4 +1,3 @@
-{{ if eq .chezmoi.os "windows" -}}
 # Fix missing User PATH in embedded terminals (OpenCode Desktop, etc.)
 $UserPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
 if ($UserPath) {
@@ -74,4 +73,3 @@ $ENV:CARAPACE_BRIDGES = 'zsh,fish,bash,inshellisense'
 
 # Zoxide (cd replacement)
 . (Get-CachedInit zoxide { zoxide init --cmd cd powershell })
-{{ end -}}

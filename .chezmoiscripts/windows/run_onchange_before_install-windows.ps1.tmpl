@@ -1,4 +1,3 @@
-{{ if eq .chezmoi.os "windows" -}}
 Write-Host "Starting Windows tool installation..." -ForegroundColor Cyan
 
 # 1. Install Winget Packages (Natively Idempotent)
@@ -22,4 +21,3 @@ if (-not (Get-Module -ListAvailable -Name {{ . }})) {
 {{- end }}
 
 Write-Host "Windows installation complete!" -ForegroundColor Green
-{{ end -}}

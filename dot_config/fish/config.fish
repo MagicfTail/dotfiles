@@ -1,4 +1,3 @@
-{{ if eq .chezmoi.os "linux" -}}
 # Disable greeting
 set -U fish_greeting
 
@@ -25,4 +24,3 @@ carapace _carapace fish | source
 
 # Zoxide (cd replacement)
 zoxide init --cmd cd fish | source
-{{ end -}}

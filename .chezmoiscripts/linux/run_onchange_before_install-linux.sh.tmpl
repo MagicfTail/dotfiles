@@ -1,4 +1,3 @@
-{{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
 set -e
 echo "Starting Linux tool installation..."
@@ -45,4 +44,3 @@ if [ "$SHELL" != "$(which fish)" ]; then
 fi
 
 echo "Linux installation complete!"
-{{ end -}}
