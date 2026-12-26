@@ -6,6 +6,13 @@ packages:
     - Microsoft.VisualStudioCode
     - Git.Git
     - jdx.mise
+    - Microsoft.PowerToys
+    - voidtools.Everything
+    - ShareX.ShareX
+    - Notepad++.Notepad++
+    - Bruno.Bruno
+  winget_home:
+    - Docker.DockerDesktop
   apt:
     - git
     - fish

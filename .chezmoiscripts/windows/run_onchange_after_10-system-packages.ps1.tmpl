@@ -1,7 +1,9 @@
 # Must also run in Windows PowerShell 5.1: a new PC doesn't have PowerShell 7 yet.
 $failed = @()
 foreach ($id in @(
-{{- range $i, $id := .packages.winget }}{{ if $i }},{{ end }}
+{{- $ids := .packages.winget }}
+{{- if eq .machine "home" }}{{ $ids = concat $ids .packages.winget_home }}{{ end }}
+{{- range $i, $id := $ids }}{{ if $i }},{{ end }}
     '{{ $id }}'
 {{- end }}
 )) {
