@@ -1,5 +1,8 @@
 README.md
 
+# Contains a password
+.config/opencode/service.json
+
 {{ if ne .chezmoi.os "windows" }}
 .chezmoiscripts/windows/**
 {{ end }}
