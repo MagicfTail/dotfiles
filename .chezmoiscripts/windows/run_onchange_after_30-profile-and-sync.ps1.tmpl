@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
 # The real profile is ~/.config/powershell, shared with Linux. Ask PowerShell where
 # Windows expects it, since OneDrive often moves the Documents folder on work PCs.
