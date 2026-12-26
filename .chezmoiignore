@@ -5,4 +5,5 @@
 {{ if ne .chezmoi.os "linux" }}
 .chezmoiscripts/linux/**
 .config/fish
+.config/systemd
 {{ end }}

@@ -25,3 +25,7 @@ set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
 type -q carapace; and carapace _carapace fish | source
 
 type -q zoxide; and zoxide init --cmd cd fish | source
+
+# Anything the daily dotfiles sync needs help with
+set -l notice ~/.local/state/dotfiles-sync/notice.txt
+test -s $notice; and command cat $notice

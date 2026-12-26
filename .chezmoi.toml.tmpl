@@ -6,6 +6,11 @@
 {{- if eq .chezmoi.os "linux" -}}
 {{-   $wsl = contains "microsoft" (lower .chezmoi.kernel.osrelease) -}}
 {{- end -}}
+{{ if ne .chezmoi.os "windows" -}}
+# Shells and scheduled jobs can have different umasks, which would show every file as changed
+umask = 0o022
+
+{{ end -}}
 [data]
 machine = {{ $machine | quote }}
 wsl = {{ $wsl }}

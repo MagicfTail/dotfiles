@@ -1,0 +1,6 @@
+[Unit]
+Description=Commit dotfile changes and open a pull request
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/mise/shims/pwsh -NoProfile -File %h/.local/bin/dotfiles-sync.ps1

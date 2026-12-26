@@ -85,3 +85,7 @@ if (Test-Tool carapace) {
 
 # Zoxide (cd replacement)
 if (Test-Tool zoxide) { . (Get-CachedInit zoxide { zoxide init --cmd cd powershell }) }
+
+# Anything the daily dotfiles sync needs help with
+$syncNotice = Join-Path $HOME '.local/state/dotfiles-sync/notice.txt'
+if (Test-Path $syncNotice) { Write-Host (Get-Content $syncNotice -Raw) -ForegroundColor Yellow }

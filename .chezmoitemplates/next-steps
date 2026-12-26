@@ -2,8 +2,11 @@
  Setup complete! A few manual steps are left:
 =================================================================
 1. Restart your terminal (on Linux, log out and in to get fish).
-2. Log in to Atuin to sync your shell history:
+2. Log in to GitHub, which the daily dotfiles sync needs:
+     gh auth login
+     gh auth setup-git
+3. Log in to Atuin to sync your shell history:
      atuin login -u <username>
      atuin sync
-3. Turn on Settings Sync in VS Code to pull your extensions.
+4. Turn on Settings Sync in VS Code to pull your extensions.
 =================================================================

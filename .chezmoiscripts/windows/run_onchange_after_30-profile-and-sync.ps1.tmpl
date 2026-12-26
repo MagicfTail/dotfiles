@@ -12,3 +12,11 @@ if (-not (Test-Path $target) -or (Get-Content $target -Raw).Trim() -ne $stub) {
     }
     Set-Content $target $stub
 }
+
+# Daily dotfiles sync. conhost --headless stops a window from flashing up.
+$pwsh = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source
+$script = Join-Path $HOME '.local\bin\dotfiles-sync.ps1'
+$action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless `"$pwsh`" -NoProfile -File `"$script`""
+$trigger = New-ScheduledTaskTrigger -Daily -At '12:00'
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+Register-ScheduledTask -TaskName 'dotfiles-sync' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
