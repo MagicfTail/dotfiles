@@ -1,0 +1,14 @@
+# Tools installed on every machine, Windows and Linux. Add one with: mise use -g <tool>
+[tools]
+atuin = "latest"
+bat = "latest"
+carapace = "latest"
+dotnet = "10"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+node = "22.23.3"
+python = "latest"
+ripgrep = "latest"
+starship = "latest"
+zoxide = "latest"

@@ -5,7 +5,5 @@
 2. Log in to Atuin to sync your shell history:
      atuin login -u <username>
      atuin sync
-3. Choose your global languages with mise, for example:
-     mise use --global node@lts
-4. Turn on Settings Sync in VS Code to pull your extensions.
+3. Turn on Settings Sync in VS Code to pull your extensions.
 =================================================================

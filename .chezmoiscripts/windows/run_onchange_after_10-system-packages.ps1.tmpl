@@ -1,0 +1,19 @@
+# Must also run in Windows PowerShell 5.1: a new PC doesn't have PowerShell 7 yet.
+$failed = @()
+foreach ($id in @(
+{{- range $i, $id := .packages.winget }}{{ if $i }},{{ end }}
+    '{{ $id }}'
+{{- end }}
+)) {
+    winget list --id $id -e --accept-source-agreements | Out-Null
+    if ($LASTEXITCODE -eq 0) { continue }
+
+    Write-Host "Installing $id..." -ForegroundColor Cyan
+    winget install --id $id -e --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) { $failed += $id }
+}
+
+if ($failed) {
+    Write-Host "Failed to install: $($failed -join ', '). Run 'chezmoi apply' to retry." -ForegroundColor Red
+    exit 1
+}
