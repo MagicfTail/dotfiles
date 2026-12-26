@@ -15,4 +15,5 @@ powershell = { version = "latest", os = ["linux"] }
 python = "latest"
 ripgrep = "latest"
 starship = "latest"
+tealdeer = "latest"
 zoxide = "latest"
