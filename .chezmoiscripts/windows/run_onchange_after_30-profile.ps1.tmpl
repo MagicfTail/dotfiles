@@ -1,0 +1,14 @@
+$ErrorActionPreference = 'Stop'
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+
+# The real profile is ~/.config/powershell. Ask PowerShell where
+# Windows expects it, since OneDrive often moves the Documents folder on work PCs.
+$target = pwsh -NoProfile -Command '$PROFILE.CurrentUserCurrentHost'
+$stub = '. "$HOME\.config\powershell\Microsoft.PowerShell_profile.ps1"'
+if (-not (Test-Path $target) -or (Get-Content $target -Raw).Trim() -ne $stub) {
+    New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+    if (Test-Path $target) {
+        Copy-Item $target "$target.$(Get-Date -Format yyyyMMddHHmmss).bak"
+    }
+    Set-Content $target $stub
+}
