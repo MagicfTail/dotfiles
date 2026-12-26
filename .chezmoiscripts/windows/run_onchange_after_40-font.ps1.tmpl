@@ -1,0 +1,31 @@
+$ErrorActionPreference = 'Stop'
+$fontsKey = 'Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+
+foreach ($root in 'HKCU:', 'HKLM:') {
+    $key = Get-Item "$root\$fontsKey" -ErrorAction SilentlyContinue
+    if ($key -and ($key.Property | Where-Object { $key.GetValue($_) -like '*CaskaydiaCoveNerdFont-Regular.ttf' })) { exit 0 }
+}
+
+Write-Host 'Installing CaskaydiaCove Nerd Font...' -ForegroundColor Cyan
+$work = Join-Path ([IO.Path]::GetTempPath()) "nerd-font-$PID"
+New-Item -ItemType Directory -Force $work | Out-Null
+try {
+    curl.exe -fsSL -o "$work\font.zip" '{{ .packages.font.url }}'
+    if ($LASTEXITCODE -ne 0) { throw 'The font download failed.' }
+    if ((Get-FileHash "$work\font.zip" -Algorithm SHA256).Hash -ne '{{ .packages.font.sha256 }}') { throw 'The font download has the wrong checksum.' }
+    Expand-Archive "$work\font.zip" "$work\font"
+
+    # Install for this user only, which doesn't need admin rights
+    $target = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
+    New-Item -ItemType Directory -Force $target | Out-Null
+    if (-not (Test-Path "HKCU:\$fontsKey")) { New-Item -Force "HKCU:\$fontsKey" | Out-Null }
+    $gdi = Add-Type -Name Gdi -Namespace Dotfiles -PassThru -MemberDefinition '[DllImport("gdi32.dll", CharSet = CharSet.Unicode)] public static extern int AddFontResourceW(string path);'
+    foreach ($font in Get-ChildItem "$work\font" -Recurse -Filter 'CaskaydiaCoveNerdFont-*.ttf') {
+        $path = Join-Path $target $font.Name
+        Copy-Item $font.FullName $path -Force
+        Set-ItemProperty "HKCU:\$fontsKey" "$($font.BaseName) (TrueType)" $path
+        $gdi::AddFontResourceW($path) | Out-Null # makes it available without signing out
+    }
+} finally {
+    Remove-Item $work -Recurse -Force
+}

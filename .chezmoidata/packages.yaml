@@ -17,9 +17,14 @@ packages:
     - git
     - fish
     - unzip
+    - fontconfig
     - libicu-dev # needed by PowerShell and .NET
   # Installed from Microsoft's apt repository, except in WSL, which uses VS Code on Windows
   apt_desktop:
     - code
   psmodules:
     - PSFzf
+  # CaskaydiaCove Nerd Font, for the icons in starship and eza
+  font:
+    url: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/CascadiaCode.zip
+    sha256: 1298bf92698afa06185cf1d05e6ae05f2d8a1e8c3cb45ddf4c3035168ab342a1

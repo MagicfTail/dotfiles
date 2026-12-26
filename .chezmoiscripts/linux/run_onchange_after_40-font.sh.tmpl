@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Installing CaskaydiaCove Nerd Font..."
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+curl -fsSL -o "$work/font.zip" "{{ .packages.font.url }}"
+echo "{{ .packages.font.sha256 }}  $work/font.zip" | sha256sum --check --quiet
+
+target="$HOME/.local/share/fonts/CaskaydiaCove"
+mkdir -p "$target"
+unzip -qoj "$work/font.zip" '*CaskaydiaCoveNerdFont-*.ttf' -d "$target"
+fc-cache "$target"
