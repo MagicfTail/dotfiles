@@ -10,6 +10,7 @@ $env:GCM_INTERACTIVE = 'never'
 
 $stateDir = Join-Path $HOME '.local/state/dotfiles-sync'
 $noticeFile = Join-Path $stateDir 'notice.txt'
+$updatesFile = Join-Path $stateDir 'updates.txt' # separate, so the shells can drop it after 'chezmoi apply'
 $logFile = Join-Path $stateDir 'sync.log'
 New-Item -ItemType Directory -Force $stateDir | Out-Null
 $notices = [Collections.Generic.List[string]]::new()
@@ -149,7 +150,11 @@ try {
     # The tools script is due after every local `mise use -g`, when there is nothing left to install.
     # Updates from elsewhere also show up as a change to the mise config itself.
     if (Invoke-Tool chezmoi status | Where-Object { $_[0] -eq ' ' -and $_ -notlike '*20-tools*' }) {
-        $notices.Add("Updates are waiting. Review with 'chezmoi diff', then run 'chezmoi apply'.")
+        $updates = "[dotfiles-sync] Updates are waiting. Review with 'chezmoi diff', then run 'chezmoi apply'."
+        Set-Content $updatesFile $updates
+        Write-Log $updates
+    } else {
+        Remove-Item $updatesFile -ErrorAction Ignore
     }
 } catch {
     $notices.Add("$_")
@@ -161,4 +166,4 @@ if ($notices) {
     exit 1
 }
 Remove-Item $noticeFile -ErrorAction Ignore
-Write-Log 'Up to date'
+Write-Log 'Sync finished'

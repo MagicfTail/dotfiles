@@ -92,5 +92,10 @@ if (Test-Tool carapace) {
 if (Test-Tool zoxide) { . (Get-CachedInit zoxide { zoxide init --cmd cd powershell }) }
 
 # Anything the daily dotfiles sync needs help with
-$syncNotice = Join-Path $HOME '.local/state/dotfiles-sync/notice.txt'
-if (Test-Path $syncNotice) { Write-Host (Get-Content $syncNotice -Raw) -ForegroundColor Yellow }
+$syncDir = Join-Path $HOME '.local/state/dotfiles-sync'
+if (Test-Path "$syncDir/notice.txt") { Write-Host (Get-Content "$syncDir/notice.txt" -Raw) -ForegroundColor Yellow }
+if (Test-Path "$syncDir/updates.txt") {
+    # They may have been applied since the sync ran
+    if ((chezmoi status) -match '^ ') { Write-Host (Get-Content "$syncDir/updates.txt" -Raw) -ForegroundColor Yellow }
+    else { Remove-Item "$syncDir/updates.txt" }
+}

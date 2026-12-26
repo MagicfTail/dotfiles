@@ -27,5 +27,13 @@ type -q carapace; and carapace _carapace fish | source
 type -q zoxide; and zoxide init --cmd cd fish | source
 
 # Anything the daily dotfiles sync needs help with
-set -l notice ~/.local/state/dotfiles-sync/notice.txt
-test -s $notice; and command cat $notice
+set -l sync_dir ~/.local/state/dotfiles-sync
+test -s $sync_dir/notice.txt; and command cat $sync_dir/notice.txt
+if test -s $sync_dir/updates.txt
+    # They may have been applied since the sync ran
+    if chezmoi status | string match -qr '^ '
+        command cat $sync_dir/updates.txt
+    else
+        rm $sync_dir/updates.txt
+    end
+end
