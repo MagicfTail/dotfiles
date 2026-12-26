@@ -1,0 +1,7 @@
+# Managed by chezmoi. Machine-specific settings go in ~/.gitconfig, which wins over this file.
+[user]
+	name = {{ .git.name | quote }}
+	email = {{ .git.email | quote }}
+[core]
+	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
+	editor = code --wait
