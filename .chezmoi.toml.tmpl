@@ -1,0 +1,6 @@
+{{- $wsl := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $wsl = contains "microsoft" (lower .chezmoi.kernel.osrelease) -}}
+{{- end -}}
+[data]
+wsl = {{ $wsl }}

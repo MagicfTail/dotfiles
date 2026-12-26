@@ -11,6 +11,8 @@ packages:
     - fish
     - unzip
     - libicu-dev # needed by .NET
+  # Installed from Microsoft's apt repository, except in WSL, which uses VS Code on Windows
+  apt_desktop:
     - code
   psmodules:
     - PSFzf

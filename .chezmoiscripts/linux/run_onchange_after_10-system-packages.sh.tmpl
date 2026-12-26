@@ -6,6 +6,7 @@ export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update
 sudo -E apt-get install -y ca-certificates curl gpg
 
+{{ if not .wsl -}}
 sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/packages.microsoft.gpg
 sudo chmod 644 /etc/apt/keyrings/packages.microsoft.gpg
@@ -13,8 +14,9 @@ echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft
 # Stop the package from adding the same repository a second time
 echo "code code/add-microsoft-repo boolean false" | sudo debconf-set-selections
 sudo apt-get update
+{{ end -}}
 
-sudo -E apt-get install -y {{ join " " .packages.apt }}
+sudo -E apt-get install -y {{ join " " .packages.apt }}{{ if not .wsl }} {{ join " " .packages.apt_desktop }}{{ end }}
 
 if ! command -v mise >/dev/null; then
     curl -fsSL https://mise.run | sh
