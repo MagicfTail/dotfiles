@@ -1,7 +1,9 @@
 #Requires -Version 7
-# Commits dotfile changes to this machine's branch (home or work) and keeps a pull request
-# into main open. Runs daily; run it by hand any time. It never applies changes to $HOME:
-# problems and waiting updates go in a notice that the shells print at startup.
+# Syncs this machine with its own branch (home or work) and keeps a pull request from that
+# branch into main open. Runs daily; run it by hand any time. Changes on main are only brought
+# in with -FromMain. It never applies changes to $HOME: problems and waiting updates go in a
+# notice that the shells print at startup.
+param([switch]$FromMain)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -111,8 +113,8 @@ function Save-Changes([string]$Machine) {
     }
 }
 
-function Merge-Remote([string]$Machine) {
-    foreach ($ref in "origin/$Machine", 'origin/main') {
+function Merge-Remote([string[]]$Refs) {
+    foreach ($ref in $Refs) {
         if (-not (Test-Ref "refs/remotes/$ref")) { continue }
         try { Invoke-Tool git merge --quiet --no-edit $ref | Out-Null }
         catch {
@@ -127,7 +129,7 @@ function Publish-Branch([string]$Machine) {
     $changed = [bool](Invoke-Tool git diff --name-only origin/main...HEAD)
     $head = Invoke-Tool git rev-parse HEAD
 
-    if ((Test-Ref $remote) ? ((Invoke-Tool git rev-parse $remote) -ne $head) : $changed) {
+    if (-not (Test-Ref $remote) -or (Invoke-Tool git rev-parse $remote) -ne $head) {
         # Also covers commits made by hand
         Invoke-Tool gitleaks git --redact --no-banner --verbose '--log-opts=HEAD --not --remotes=origin' . | Out-Null
         Invoke-Tool git push --quiet --set-upstream origin $Machine
@@ -152,7 +154,8 @@ try {
     Switch-ToMachineBranch $machine
     Import-LocalEdits $machine
     Save-Changes $machine
-    Merge-Remote $machine
+    Merge-Remote "origin/$machine"
+    if ($FromMain) { Merge-Remote 'origin/main' }
     Publish-Branch $machine
 
     # The tools script is due after every local `mise use -g`, when there is nothing left to install.
