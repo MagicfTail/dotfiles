@@ -5,3 +5,7 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 
 mise install --yes
+
+{{ range .packages.psmodules -}}
+pwsh -NoProfile -Command 'if (-not (Get-Module -ListAvailable {{ . }})) { Install-PSResource {{ . }} -Repository PSGallery -TrustRepository -ErrorAction Stop }'
+{{ end -}}

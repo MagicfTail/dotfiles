@@ -1,6 +1,5 @@
 {{ if ne .chezmoi.os "windows" }}
 .chezmoiscripts/windows/**
-.config/powershell
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}

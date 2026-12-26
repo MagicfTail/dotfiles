@@ -1,9 +1,17 @@
-# Fix missing User PATH in embedded terminals (OpenCode Desktop, etc.)
-foreach ($p in ([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')) {
-    if ($p -and ($env:PATH -split ';' -notcontains $p)) { $env:PATH += ";$p" }
+# Shared by Windows and Linux. On Windows, $PROFILE is a stub that loads this file.
+
+if ($IsWindows) {
+    # Fix missing User PATH in embedded terminals (OpenCode Desktop, etc.)
+    foreach ($p in ([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')) {
+        if ($p -and ($env:PATH -split ';' -notcontains $p)) { $env:PATH += ";$p" }
+    }
+    $miseShims = "$env:LOCALAPPDATA\mise\shims"
+    $initCache = "$env:LOCALAPPDATA\pwsh-init-cache"
+} else {
+    $miseShims = "$HOME/.local/share/mise/shims"
+    $initCache = "$HOME/.cache/pwsh-init-cache"
+    $env:ATUIN_DAEMON__AUTOSTART = 'true'
 }
-$miseShims = "$env:LOCALAPPDATA\mise\shims"
-$initCache = "$env:LOCALAPPDATA\pwsh-init-cache"
 
 # Ensure tools are always reachable, even before 'mise activate' runs
 foreach ($p in $miseShims, (Join-Path $HOME '.local/bin')) {
@@ -58,10 +66,12 @@ Set-PSReadLineKeyHandler -Chord 'Alt+c' -ScriptBlock {
 
 # Atuin (History)
 if (Test-Tool atuin) {
-    # Start the daemon detached (autostart = false in config)
-    $atuinListening = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
-        Where-Object Port -eq 8889
-    if (-not $atuinListening) { Start-Process atuin -ArgumentList 'daemon' -WindowStyle Hidden }
+    if ($IsWindows) {
+        # Start the daemon detached (autostart = false in config)
+        $atuinListening = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+            Where-Object Port -eq 8889
+        if (-not $atuinListening) { Start-Process atuin -ArgumentList 'daemon' -WindowStyle Hidden }
+    }
     . (Get-CachedInit atuin { atuin init powershell --disable-up-arrow })
 }
 

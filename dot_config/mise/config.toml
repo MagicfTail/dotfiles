@@ -8,6 +8,7 @@ eza = "latest"
 fd = "latest"
 fzf = "latest"
 node = "22.23.3"
+powershell = { version = "latest", os = ["linux"] }
 python = "latest"
 ripgrep = "latest"
 starship = "latest"

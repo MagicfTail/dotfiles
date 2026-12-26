@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
 
-# The real profile is ~/.config/powershell. Ask PowerShell where
+# The real profile is ~/.config/powershell, shared with Linux. Ask PowerShell where
 # Windows expects it, since OneDrive often moves the Documents folder on work PCs.
 $target = pwsh -NoProfile -Command '$PROFILE.CurrentUserCurrentHost'
 $stub = '. "$HOME\.config\powershell\Microsoft.PowerShell_profile.ps1"'
