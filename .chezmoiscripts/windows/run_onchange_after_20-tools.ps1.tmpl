@@ -1,5 +1,6 @@
-# Reruns when the tool list changes:
+# Reruns when the tool lists change:
 # {{ include "dot_config/mise/config.toml" | sha256sum }}
+# {{ include "dot_config/mise/conf.d/home.toml" | sha256sum }}
 
 # Pick up programs winget has just installed. Replaces PATH, because adding to it can exceed cmd.exe's 8191 limit.
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')

@@ -1,0 +1,3 @@
+# Tools installed on home machines only (see .chezmoiignore)
+[tools]
+claude = "latest"

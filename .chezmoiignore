@@ -9,3 +9,7 @@ README.md
 .config/fish
 .config/systemd
 {{ end }}
+
+{{ if ne .machine "home" }}
+.config/mise/conf.d/home.toml
+{{ end }}

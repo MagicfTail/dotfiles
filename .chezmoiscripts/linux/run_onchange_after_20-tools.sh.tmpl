@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Reruns when the tool list changes:
+# Reruns when the tool lists change:
 # {{ include "dot_config/mise/config.toml" | sha256sum }}
+# {{ include "dot_config/mise/conf.d/home.toml" | sha256sum }}
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 
