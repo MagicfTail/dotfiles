@@ -12,6 +12,7 @@ packages:
     - Notepad++.Notepad++
     - Bruno.Bruno
     - Docker.DockerDesktop
+    - Anomaly.OpenCode.Desktop
   apt:
     - git
     - fish

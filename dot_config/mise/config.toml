@@ -10,7 +10,7 @@ fzf = "latest"
 gh = "latest"
 gitleaks = "latest"
 node = "22.23.3"
-opencode = "latest"
+opencode = { version = "latest", os = ["linux"] } # Windows gets the desktop app from winget
 powershell = { version = "latest", os = ["linux"] }
 python = "latest"
 ripgrep = "latest"
