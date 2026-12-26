@@ -3,7 +3,7 @@
 packages:
   winget:
     - Microsoft.PowerShell
-    - Microsoft.VSCode
+    - Microsoft.VisualStudioCode
     - Git.Git
     - jdx.mise
   apt:
