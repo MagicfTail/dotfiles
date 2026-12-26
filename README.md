@@ -33,6 +33,8 @@ Then follow the steps printed at the end. If the `home` or `work` branch has cha
 | Command-line tools and languages, everywhere | `dot_config/mise/config.toml`, or run `mise use -g <tool>` |
 | Tools for home machines only | `dot_config/mise/conf.d/home.toml` |
 | Windows apps and system packages (winget, apt) | `.chezmoidata/packages.yaml` |
+| OpenCode settings, MCP servers and plugins | `dot_config/opencode/opencode.json` |
+| Agent skills | `skills` in `.chezmoidata/packages.yaml` |
 | Which files go on which machine | `.chezmoiignore` |
 | Install scripts | `.chezmoiscripts/` |
 

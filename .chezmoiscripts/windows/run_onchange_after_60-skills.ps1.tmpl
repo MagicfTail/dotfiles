@@ -1,0 +1,9 @@
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+$lock = "$HOME\.agents\.skill-lock.json"
+
+{{ range .packages.skills -}}
+if (-not (Test-Path $lock) -or -not (Select-String -Path $lock -SimpleMatch '"{{ . }}"' -Quiet)) {
+    npx --yes skills@latest add '{{ . }}' --global --agent opencode --yes --no-telemetry
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+}
+{{ end -}}

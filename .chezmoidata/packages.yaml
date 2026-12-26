@@ -25,6 +25,9 @@ packages:
     - code
   psmodules:
     - PSFzf
+  # Agent skills, installed to ~/.agents/skills. Update them with: npx skills update -g
+  skills:
+    - mattpocock/skills
   # CaskaydiaCove Nerd Font, for the icons in starship and eza
   font:
     url: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/CascadiaCode.zip

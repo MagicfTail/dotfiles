@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+lock="$HOME/.agents/.skill-lock.json"
+
+{{ range .packages.skills -}}
+if ! grep -qsF '"{{ . }}"' "$lock"; then
+    npx --yes skills@latest add '{{ . }}' --global --agent opencode --yes --no-telemetry </dev/null
+fi
+{{ end -}}
