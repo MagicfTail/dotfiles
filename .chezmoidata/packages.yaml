@@ -4,6 +4,7 @@ packages:
   winget:
     - Microsoft.PowerShell
     - Microsoft.VisualStudioCode
+    - Microsoft.WindowsTerminal
     - Git.Git
     - jdx.mise
     - Microsoft.PowerToys

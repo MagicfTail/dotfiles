@@ -1,0 +1,31 @@
+$ErrorActionPreference = 'Stop'
+
+# On a new PC this starts in Windows PowerShell, which handles JSON poorly. It still has to parse
+# the whole file, so avoid newer syntax such as ??=
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    pwsh -NoProfile -File $PSCommandPath
+    exit $LASTEXITCODE
+}
+
+# Only changes these two settings. The rest of the file is specific to each PC, and Terminal
+# rewrites it itself, so chezmoi doesn't manage it.
+$file = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+$settings = if (Test-Path $file) { Get-Content $file -Raw | ConvertFrom-Json -AsHashtable }
+if (-not $settings) { $settings = [ordered]@{} }
+$before = $settings | ConvertTo-Json -Depth 100
+
+$settings['defaultProfile'] = '{574e775e-4f2a-5b96-ac1e-a2962a402336}' # PowerShell 7, the same on every PC
+$node = $settings
+foreach ($name in 'profiles', 'defaults', 'font') {
+    if (-not $node[$name]) { $node[$name] = [ordered]@{} }
+    $node = $node[$name]
+}
+$node['face'] = 'CaskaydiaCove Nerd Font'
+
+$after = $settings | ConvertTo-Json -Depth 100
+if ($after -ne $before) {
+    New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+    if (Test-Path $file) { Copy-Item $file "$file.dotfiles.bak" }
+    Set-Content $file $after
+}
