@@ -1,26 +1,25 @@
-# Disable greeting
-set -U fish_greeting
+fish_add_path -g ~/.local/bin
 
-# Aliases for modern coreutils
-alias ls="eza"
-alias cat="bat"
-fish_add_path ~/.local/bin
+if not status is-interactive
+    # Scripts only need the tools on PATH
+    fish_add_path -g ~/.local/share/mise/shims
+    exit
+end
 
-# Mise (Language Manager)
-mise activate fish | source
+set -g fish_greeting
 
-# Starship
-starship init fish | source
+# Mise goes first: it puts the tools below on PATH
+type -q mise; and mise activate fish | source
 
-# FZF Hotkeys
-fzf --fish | source
+type -q eza; and alias ls=eza
+type -q bat; and alias cat=bat
 
-# Atuin (History)
-atuin init fish --disable-up-arrow | source
+type -q starship; and starship init fish | source
+type -q fzf; and fzf --fish | source
 
-# Carapace (Autocomplete)
-set -Ux CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
-carapace _carapace fish | source
+type -q atuin; and atuin init fish --disable-up-arrow | source
 
-# Zoxide (cd replacement)
-zoxide init --cmd cd fish | source
+set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
+type -q carapace; and carapace _carapace fish | source
+
+type -q zoxide; and zoxide init --cmd cd fish | source
