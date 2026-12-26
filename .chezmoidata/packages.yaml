@@ -11,7 +11,6 @@ packages:
     - ShareX.ShareX
     - Notepad++.Notepad++
     - Bruno.Bruno
-  winget_home:
     - Docker.DockerDesktop
   apt:
     - git
