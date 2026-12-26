@@ -40,6 +40,24 @@ Then follow the steps printed at the end. If the `home` or `work` branch has cha
 
 Avoid `.tmpl` files where you can: the daily sync can't copy edits back into a template.
 
+## OpenCode at work
+
+Work models and internal servers never go in this repo. Put them in `C:\ProgramData\opencode\opencode.json` (`/etc/opencode/opencode.json` on Linux), which OpenCode loads on top of the shared config:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "experimental": { "bifrost": true },
+  "providers": {
+    "bifrost": { "settings": { "baseURL": "https://<bifrost address>/v1" } }
+  }
+}
+```
+
+Then add your key in OpenCode with `/connect`. Bifrost lists the models itself. Support for it is experimental, so if it stops working, see [custom providers](https://opencode.ai/docs/providers/#custom).
+
+Settings changed in the app are saved to the shared config. On work machines, the daily sync asks you to review those changes instead of publishing them.
+
 ## Branches
 
 - `main`: what works everywhere.

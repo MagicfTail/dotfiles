@@ -15,6 +15,10 @@ $logFile = Join-Path $stateDir 'sync.log'
 New-Item -ItemType Directory -Force $stateDir | Out-Null
 $notices = [Collections.Generic.List[string]]::new()
 
+# On work machines, apps can write internal addresses to these files. The secret scan doesn't
+# catch those and the repo is public, so changes need a manual 'chezmoi re-add'.
+$reviewAtWork = '*/.config/opencode/opencode.json'
+
 # Scheduled jobs don't load a profile, so find the mise tools here
 $shims = if ($IsWindows) { "$env:LOCALAPPDATA\mise\shims" } else { "$HOME/.local/share/mise/shims" }
 $env:PATH = @($shims, (Join-Path $HOME '.local/bin'), $env:PATH) -join [IO.Path]::PathSeparator
@@ -67,7 +71,7 @@ function Switch-ToMachineBranch([string]$Machine) {
 }
 
 # Copies files edited in $HOME back into the repo
-function Import-LocalEdits {
+function Import-LocalEdits([string]$Machine) {
     $lastWritten = (Invoke-Tool chezmoi state dump --format=json | ConvertFrom-Json -AsHashtable).entryState
     foreach ($line in Invoke-Tool chezmoi status --exclude=scripts --path-style=absolute) {
         # Column 1: changed in $HOME since chezmoi last wrote it. Column 2: what apply would do.
@@ -79,6 +83,10 @@ function Import-LocalEdits {
         if ($line[0] -ne 'M' -or $source -like '*.tmpl' -or -not (Test-Path $source -PathType Leaf) -or
             -not $entry.contentsSHA256 -or -not (Test-SourceUnchanged $source $entry.contentsSHA256)) {
             $notices.Add("$path can't be synced automatically. Compare with 'chezmoi diff', then edit the source or run 'chezmoi merge'.")
+            continue
+        }
+        if ($Machine -eq 'work' -and $path -like $reviewAtWork) {
+            $notices.Add("$path has changed and wasn't shared, because the repo is public. If it has nothing work-related, run: chezmoi re-add '$path'. To undo the change, run: chezmoi apply '$path'.")
             continue
         }
         Invoke-Tool chezmoi re-add $path
@@ -142,7 +150,7 @@ try {
 
     Invoke-Tool git fetch --quiet --prune origin
     Switch-ToMachineBranch $machine
-    Import-LocalEdits
+    Import-LocalEdits $machine
     Save-Changes $machine
     Merge-Remote $machine
     Publish-Branch $machine
