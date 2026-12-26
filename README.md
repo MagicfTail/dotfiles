@@ -1,0 +1,74 @@
+# Dotfiles
+
+The same developer setup on Windows and Linux (Ubuntu/Debian, including WSL).
+[chezmoi](https://chezmoi.io) manages the files and [mise](https://mise.jdx.dev) installs the tools.
+
+## Set up a new machine
+
+You'll be asked for the machine type (`home` or `work`) and your git name and email. The answers stay on that machine.
+
+**Windows** (PowerShell):
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id twpayne.chezmoi
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+# Open a new terminal, then:
+chezmoi init --apply MagicfTail
+```
+
+**Linux**:
+
+```sh
+sudo apt-get update && sudo apt-get install -y curl git
+sh -c "$(curl -fsLS get.chezmoi.io/lb)" -- init --apply MagicfTail
+```
+
+Then follow the steps printed at the end. If the `home` or `work` branch has changes you want straight away, add `--branch home` or `--branch work` after `init`.
+
+## Where things go
+
+| What | Where |
+|---|---|
+| Command-line tools and languages, everywhere | `dot_config/mise/config.toml`, or run `mise use -g <tool>` |
+| System packages (winget, apt) | `.chezmoidata/packages.yaml` |
+| Which files go on which machine | `.chezmoiignore` |
+| Install scripts | `.chezmoiscripts/` |
+
+Avoid `.tmpl` files where you can: the daily sync can't copy edits back into a template.
+
+## Branches
+
+- `main`: what works everywhere.
+- `home` and `work`: what each kind of machine runs, including things you're still testing.
+
+Use branches for **temporary** differences. For **permanent** ones, use the machine type, for example `{{ if eq .machine "work" }}` in `.chezmoiignore`.
+
+## Daily sync
+
+`dotfiles-sync.ps1` runs every day at 12:00, or later if the machine was off. It:
+
+1. switches from `main` to this machine's branch if needed
+2. copies your edits to managed files back into the repo, and commits each file separately
+3. merges in the latest `main`
+4. scans for secrets, pushes, and opens a pull request into `main` if there isn't one
+
+It never changes your live config. If something needs you, the next shell you open says so. The log is in `~/.local/state/dotfiles-sync/`.
+
+Brand-new files aren't picked up until you run `chezmoi add <file>`.
+
+To run it now: `pwsh ~/.local/bin/dotfiles-sync.ps1`
+
+### Moving changes to main
+
+- **Everything:** merge the pull request with a **merge commit**. Squashing makes later merges more likely to conflict.
+- **Only some of it:** run `chezmoi cd`, then:
+
+  ```sh
+  git switch main && git pull
+  git cherry-pick <commit>
+  git push
+  git switch home   # or work
+  ```
+
+To get the changes on another machine, run its sync and then `chezmoi apply`.
