@@ -7,6 +7,19 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [En
 mise install --yes
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
+# Put the shims first in the user PATH, so cmd.exe, editors and other programs find the tools too.
+# Uses the registry because SetEnvironmentVariable can't keep %VARIABLES% in existing entries.
+$shims = '%USERPROFILE%\AppData\Local\mise\shims'
+$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+$entries = @($key.GetValue('Path', '', 'DoNotExpandEnvironmentNames') -split ';' | Where-Object { $_ })
+if ($entries[0] -ne $shims) {
+    $newPath = (@($shims) + @($entries | Where-Object { $_ -ne $shims })) -join ';'
+    $key.SetValue('Path', $newPath, 'ExpandString')
+    # Clearing an unused variable makes Windows announce the change to running programs
+    [Environment]::SetEnvironmentVariable('DOTFILES_REFRESH', $null, 'User')
+}
+$key.Close()
+
 {{ range .packages.psmodules -}}
 pwsh -NoProfile -Command "if (-not (Get-Module -ListAvailable {{ . }})) { Install-PSResource {{ . }} -Repository PSGallery -TrustRepository -ErrorAction Stop }"
 if ($LASTEXITCODE -ne 0) { exit 1 }
