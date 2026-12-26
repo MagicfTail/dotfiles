@@ -17,6 +17,8 @@ type -q bat; and alias cat=bat
 type -q starship; and starship init fish | source
 type -q fzf; and fzf --fish | source
 
+# Windows starts the Atuin daemon from the PowerShell profile; here Atuin does it itself
+set -gx ATUIN_DAEMON__AUTOSTART true
 type -q atuin; and atuin init fish --disable-up-arrow | source
 
 set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
