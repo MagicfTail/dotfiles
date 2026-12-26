@@ -27,9 +27,14 @@ New-Item -ItemType Directory -Force $initCache | Out-Null
 function Get-CachedInit([string]$Name, [scriptblock]$Generate) {
     $exe = Get-Item (Get-Command $Name -CommandType Application | Select-Object -First 1).Source
     $file = Join-Path $initCache "$Name.ps1"
-    $key = "# $($exe.FullName)|$($exe.LastWriteTimeUtc.Ticks)|$Generate"
+    $key = "# v2|$($exe.FullName)|$($exe.LastWriteTimeUtc.Ticks)|$Generate"
     if (-not (Test-Path $file) -or (Get-Content $file -TotalCount 1) -ne $key) {
+        # Hide any active mise session: 'mise activate' would add a line that resets PATH to its
+        # current value, and caching that would freeze PATH in every new shell
+        $miseSession = @(Get-ChildItem env:__MISE_*, env:MISE_SHELL -ErrorAction Ignore)
+        $miseSession | ForEach-Object { Remove-Item "env:$($_.Name)" }
         $init = & $Generate | Out-String
+        $miseSession | ForEach-Object { Set-Item "env:$($_.Name)" $_.Value }
         # Without the key, a failed init is retried next time instead of being cached
         if ($LASTEXITCODE -ne 0) { $key = '# failed' }
         $key, $init | Set-Content $file -Encoding utf8
