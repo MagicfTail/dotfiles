@@ -31,5 +31,8 @@
     "background_compaction": true,
     "mcp_apps": true
   },
-  "lsp": true
+  "lsp": true,
+  "plugins": [
+    "github:MagicfTail/opencode-pets#master"
+  ]
 }
