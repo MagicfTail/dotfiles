@@ -138,7 +138,7 @@ function Publish-Branch([string]$Machine) {
     if (-not $changed) { return }
 
     # Leave it alone if a PR is open, or if this exact commit was already turned down
-    $prs = Invoke-Tool gh pr list --head $Machine --base main --state all --json state,headRefOid | ConvertFrom-Json
+    $prs = Invoke-Tool gh pr list --head $Machine --base main --state all --json 'state,headRefOid' | ConvertFrom-Json
     if ($prs | Where-Object { $_.state -eq 'OPEN' -or $_.headRefOid -eq $head }) { return }
     $url = Invoke-Tool gh pr create --base main --head $Machine --title "Dotfiles changes from $Machine" --body 'Opened by dotfiles-sync. Use a merge commit to take everything. To take only some changes, cherry-pick their commits to main instead.'
     Write-Log "Opened $url"
